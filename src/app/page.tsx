@@ -8,7 +8,7 @@ import Modal from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 
 interface Task {
-  id: number;
+  _id: string;
   title: string;
   description: string | null;
   status: "todo" | "in-progress" | "done";
@@ -98,7 +98,7 @@ export default function HomePage() {
     if (!editingTask) return;
     try {
       setSubmitting(true);
-      const res = await fetch(`/api/tasks/${editingTask.id}`, {
+      const res = await fetch(`/api/tasks/${editingTask._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -109,7 +109,7 @@ export default function HomePage() {
       }
       const updated = await res.json();
       setTasks((prev) =>
-        prev.map((t) => (t.id === updated.id ? updated : t))
+        prev.map((t) => (t._id === updated._id ? updated : t))
       );
       setModalOpen(false);
       setEditingTask(null);
@@ -121,19 +121,19 @@ export default function HomePage() {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this task?")) return;
     try {
       const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete task");
-      setTasks((prev) => prev.filter((t) => t.id !== id));
+      setTasks((prev) => prev.filter((t) => t._id !== id));
       notify("Task deleted", "success");
     } catch (err: any) {
       notify(err.message, "error");
     }
   };
 
-  const handleStatusChange = async (id: number, newStatus: Task["status"]) => {
+  const handleStatusChange = async (id: string, newStatus: Task["status"]) => {
     try {
       const res = await fetch(`/api/tasks/${id}`, {
         method: "PUT",
@@ -142,7 +142,7 @@ export default function HomePage() {
       });
       if (!res.ok) throw new Error("Failed to update status");
       const updated = await res.json();
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasks((prev) => prev.map((t) => (t._id === id ? updated : t)));
       notify(`Status updated to "${newStatus}"`, "info");
     } catch (err: any) {
       notify(err.message, "error");
@@ -252,7 +252,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {tasks.map((task) => (
               <TaskCard
-                key={task.id}
+                key={task._id}
                 task={task}
                 onEdit={openEdit}
                 onDelete={handleDelete}

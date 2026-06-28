@@ -1,7 +1,7 @@
 "use client";
 
 interface Task {
-  id: number;
+  _id: string;
   title: string;
   description: string | null;
   status: "todo" | "in-progress" | "done";
@@ -14,8 +14,8 @@ interface Task {
 interface TaskCardProps {
   task: Task;
   onEdit: (task: Task) => void;
-  onDelete: (id: number) => void;
-  onStatusChange: (id: number, status: Task["status"]) => void;
+  onDelete: (id: string) => void;
+onStatusChange: (id: string, status: Task["status"]) => void;
 }
 
 export default function TaskCard({
@@ -119,7 +119,7 @@ export default function TaskCard({
           <select
             value={task.status}
             onChange={(e) =>
-              onStatusChange(task.id, e.target.value as Task["status"])
+              onStatusChange(task._id, e.target.value as Task["status"])
             }
             className="text-xs px-2 py-1 border border-gray-300 rounded-md bg-white cursor-pointer"
             aria-label="Change status"
@@ -135,7 +135,7 @@ export default function TaskCard({
             Edit
           </button>
           <button
-            onClick={() => onDelete(task.id)}
+            onClick={() => onDelete(task._id)}
             className="text-xs px-3 py-1 bg-red-50 text-red-700 rounded-md hover:bg-red-100 transition font-medium"
           >
             Delete

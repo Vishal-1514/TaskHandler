@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, createContext, useContext } from "rea
 type ToastType = "success" | "error" | "info";
 
 interface Toast {
-  id: number;
+  id: string;
   message: string;
   type: ToastType;
 }
@@ -26,13 +26,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const notify = useCallback((message: string, type: ToastType = "success") => {
-    const id = Date.now() + Math.random();
+    // const id = Date.now() + Math.random();
+    const id = (Date.now() + Math.random()).toString();
     setToasts((prev) => [...prev, { id, message, type }]);
   }, []);
 
-  const remove = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+ const remove = useCallback((id: string) => {
+  setToasts((prev) => prev.filter((t) => t.id !== id));
+}, []);
 
   return (
     <ToastContext.Provider value={{ notify }}>
